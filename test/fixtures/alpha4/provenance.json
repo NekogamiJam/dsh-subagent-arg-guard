@@ -1,0 +1,75 @@
+{
+  "versions": [
+    "0.2.3-alpha.4"
+  ],
+  "packages": [
+    {
+      "name": "@deepseek-ai/dsh-app-boot",
+      "version": "0.2.3-alpha.4",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-app-boot/-/dsh-app-boot-0.2.3-alpha.4.tgz",
+      "integrity": "sha512-nkJoYflU6Q5tCrmpegtjq64bvKkJKP++mm3wYyQTvbzcenjPslKaqEkJkt7Jd00oZLKPk9ISDYn5S0Xi9wBs0w=="
+    },
+    {
+      "name": "@deepseek-ai/dsh-error",
+      "version": "0.2.3-alpha.4",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-error/-/dsh-error-0.2.3-alpha.4.tgz",
+      "integrity": "sha512-9yQ8vcF3/v18sktMOrrzWVdzcI3p7iaQlrVs4sHzzmN5QuRIobi3Qnz+VmJUugsJ56cI+YobgmoHItvKPoACCw=="
+    },
+    {
+      "name": "@deepseek-ai/dsh-tools",
+      "version": "0.2.3-alpha.4",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tools/-/dsh-tools-0.2.3-alpha.4.tgz",
+      "integrity": "sha512-j0JRIY7Nzgg+1Ca90gNF5VTJUlDsEdjHVqmWASO1Ab3DMot+vrYG2lrwgDqrzyivlE3Z+qzibQPgRxQWrwK/mA=="
+    },
+    {
+      "name": "@deepseek-ai/dsh-tool-subagent",
+      "version": "0.2.3-alpha.4",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-subagent/-/dsh-tool-subagent-0.2.3-alpha.4.tgz",
+      "integrity": "sha512-A9FSJGVP1jnzNaZK9+Y/lCwSmWh151b0x1lQSTmLQ9e29ybezAoEUDSXK3CgvjD7LUHvrR/CfJBPrHdqq1rlXw=="
+    },
+    {
+      "name": "@deepseek-ai/dsh-subagent",
+      "version": "0.2.3-alpha.4",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-subagent/-/dsh-subagent-0.2.3-alpha.4.tgz",
+      "integrity": "sha512-GUm0dZD9B4SZG8AGyEZmajroTpB6Lm3viV0kh7V8hJpbhew4wWjDMiCRLRKJYVE6/OR+XPWKQkVqaPK+gmwEKw=="
+    },
+    {
+      "name": "@deepseek-ai/dsh-tool-registry-native",
+      "version": "0.2.3-alpha.4",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-registry-native/-/dsh-tool-registry-native-0.2.3-alpha.4.tgz",
+      "integrity": "sha512-a1pl7ZpjkP3bgzyZts7JkumF0iJcRGN7Z3jqq8L2oAKwVSkhNpW0uBoCRRz5BwIKCbIta/McDvnKuYnFF3Enuw=="
+    },
+    {
+      "name": "@deepseek-ai/dsh-tool-registry-ptc",
+      "version": "0.2.3-alpha.4",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-registry-ptc/-/dsh-tool-registry-ptc-0.2.3-alpha.4.tgz",
+      "integrity": "sha512-HExHP/JgPL/0cG+FU1hBRCJKGVAVTf6qD9xLNrSiupUZNo+Xm0UMhxpBh4u4cJAj9JvblTr7iX2dfbsS9s2m+w=="
+    },
+    {
+      "name": "@deepseek-ai/dsh-subagent-fork-in-process",
+      "version": "0.2.3-alpha.4",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-subagent-fork-in-process/-/dsh-subagent-fork-in-process-0.2.3-alpha.4.tgz",
+      "integrity": "sha512-rAh/F00Tg0JE3FgPH2emrwlmUTjkky46YZp4tq4OmpF505dORY4hQ7EZJyCIi/2O/WPQuMVynmebOb0/FhhETw=="
+    },
+    {
+      "name": "@deepseek-ai/dsh-client-ui-settings",
+      "version": "0.2.3-alpha.4",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-client-ui-settings/-/dsh-client-ui-settings-0.2.3-alpha.4.tgz",
+      "integrity": "sha512-jjvjnUgDwAU4O3FM6FVoBOWjtKQrMbaFwPSD6kxUkd+Si4UkDV83n2djvINtTASKeBmiavEF6YRhEga4GvvsAw=="
+    },
+    {
+      "name": "@deepseek-ai/dsh-client-ui-slots",
+      "version": "0.2.3-alpha.4",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-client-ui-slots/-/dsh-client-ui-slots-0.2.3-alpha.4.tgz",
+      "integrity": "sha512-pTzonkZM99bD1jarkT6p2K2LLDVyManqho6YtXNIQ93G4Hi9RPjiZ3e3lHez0ZDWIrdkCM38Du92ZoY08UkvNw=="
+    },
+    {
+      "name": "@deepseek-ai/schemastery",
+      "version": "3.20.0-alpha.3",
+      "role": "0.2.3-alpha.4 Host Schemastery",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/schemastery/-/schemastery-3.20.0-alpha.3.tgz",
+      "integrity": "sha512-Apa5biZZmQZHonNcq1FRCotLjf6tNPspgbfSl8uqJXL4jJ5oXO9HNkzbgH+7S5C0n9nM3zjOSH8UOJ/OYe4dAQ=="
+    }
+  ],
+  "note": "Official npm tarballs were SHA-512 verified against registry metadata before selected unmodified JavaScript files were copied. The audit script reads files as data; offline tests separately run selected artifacts in a VM with mocked host services, never on a DSH 0.2.3 alpha installation."
+}

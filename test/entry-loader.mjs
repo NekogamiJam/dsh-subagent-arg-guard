@@ -4,10 +4,11 @@ import { fileURLToPath } from 'node:url';
 import * as guard from '../lib/guard.js';
 import * as runtime from '../lib/runtime.js';
 import * as access from '../lib/access.js';
+import * as registry from '../lib/registry.js';
 
 // The production entry is evaluated unchanged; only its host package boundary
 // is substituted. Schema rendering is tested separately against the real host.
-export async function loadEntry({ version = '0.2.2-rc.1', fail = false } = {}) {
+export async function loadEntry({ version = '0.2.2-rc.1', fail = false, pipeline, pipelineFailure = false } = {}) {
   const context = vm.createContext({ console });
   const schema = (type, dict) => {
     const node = { type, dict, meta: {}, [Symbol.for('schemastery')]: true,
@@ -19,8 +20,8 @@ export async function loadEntry({ version = '0.2.2-rc.1', fail = false } = {}) {
   };
   const z = { object: dict => schema('object', dict), boolean: () => schema('boolean') };
   const host = { getDshRuntimeVersion() { if (fail) throw Error('host unavailable'); return version; } };
-  const values = { '@deepseek-ai/schemastery': { default: z }, './guard.js': guard, './access.js': access,
-    './runtime.js': { ...runtime, detectRuntimeVersion: () => runtime.detectRuntimeVersion(async () => host) } };
+  const values = { '@deepseek-ai/schemastery': { default: z }, './guard.js': guard, './access.js': access, './registry.js': registry,
+    './runtime.js': { ...runtime, loadRegistryPipeline: async () => { if (pipelineFailure || !pipeline) throw Error('pipeline unavailable'); return pipeline; }, detectRuntimeVersion: () => runtime.detectRuntimeVersion(async () => host) } };
   const entry = new vm.SourceTextModule(await fs.readFile(new URL('../lib/index.js', import.meta.url), 'utf8'), { context, identifier: fileURLToPath(new URL('../lib/index.js', import.meta.url)) });
   await entry.link(specifier => {
     const external = values[specifier];

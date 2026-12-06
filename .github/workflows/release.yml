@@ -35,6 +35,7 @@ jobs:
           npm run check
           node test/verify-fixtures.mjs
           node test/audit-official-v023.mjs
+          node test/audit-official-alpha34.mjs
           npm test
       - name: Pack and verify the release archive
         id: pack
@@ -61,7 +62,7 @@ jobs:
           assert.equal(pack.filename, `${name}-${m.version}.tgz`);
           assert.deepEqual(pack.files.map(({path}) => path).sort(), [
             'LICENSE', 'README.md', 'README.en-US.md', 'TESTING.zh-CN.md', 'cordis.patch.yml',
-            'icon.svg', 'lib/access.js', 'lib/client.js', 'lib/guard.js', 'lib/index.js', 'lib/runtime.js',
+            'icon.svg', 'lib/access.js', 'lib/client.js', 'lib/guard.js', 'lib/index.js', 'lib/registry.js', 'lib/runtime.js',
             'locale/en.json', 'locale/zh.json', 'package.json',
           ].sort());
           NODE

@@ -2,10 +2,13 @@ import vm from 'node:vm';
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import * as nodeUtil from 'node:util';
+import * as nodeAsyncHooks from 'node:async_hooks';
 
 // alpha.1/alpha.2 selected guard-facing artifacts are byte-identical; see audit-official-v023.mjs.
+// alpha.3/alpha.4 are separate official copies pinned by test/fixtures/alpha3|4/sha256.json.
+const REGISTRY_ROOT_VERSIONS = ['0.2.3-alpha.3', '0.2.3-alpha.4'];
 export async function loadCore(version = '0.2.2-rc.1') {
-  if (!['0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.4', '0.2.2-rc.5', '0.2.3-alpha.1', '0.2.3-alpha.2'].includes(version)) throw new Error('unknown fixture version');
+  if (!['0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.4', '0.2.2-rc.5', '0.2.3-alpha.1', '0.2.3-alpha.2', ...REGISTRY_ROOT_VERSIONS].includes(version)) throw new Error('unknown fixture version');
   const context = vm.createContext({ console, AbortController, AbortSignal, setTimeout, clearTimeout, structuredClone, Symbol, Error });
   const modules = new Map();
   const chain = new Proxy(function(value) { return value; }, { get: () => chain, apply: (_fn, _this, args) => (args[0] && typeof args[0] === 'object' && !Array.isArray(args[0])) ? Object.assign(chain, {}) : chain });
@@ -32,15 +35,61 @@ export async function loadCore(version = '0.2.2-rc.1') {
     if (value && typeof value === 'object') return Object.values(value).every(isJsonValue);
     return false;
   };
+  const registryRoots = REGISTRY_ROOT_VERSIONS.includes(version);
+  // alpha.3/alpha.4 route contributions through ScopedLayers; tests stay unscoped,
+  // so all registrations, guards, and root selections live in the global layer.
+  class NamedEntries {
+    #entries = new Map();
+    constructor(conflict) { this.conflict = conflict; }
+    insert(name, value) {
+      if (this.#entries.has(name)) throw this.conflict(name);
+      this.#entries.set(name, value);
+      return () => this.#entries.get(name) === value && this.#entries.delete(name);
+    }
+    get(name) { return this.#entries.get(name); }
+    values() { return this.#entries.values(); }
+    keys() { return this.#entries.keys(); }
+    isEmpty() { return this.#entries.size === 0; }
+  }
+  class AnonymousEntries {
+    #entries = [];
+    append(value) {
+      this.#entries.push(value);
+      return () => {
+        const at = this.#entries.indexOf(value);
+        if (at >= 0) this.#entries.splice(at, 1);
+      };
+    }
+    values() { return this.#entries.values(); }
+    isEmpty() { return this.#entries.length === 0; }
+  }
+  class ScopedLayers {
+    constructor(createLayer, onChange) { this.global = createLayer(); this.createLayer = createLayer; this.onChange = onChange; }
+    peek(scope) { return scope === undefined ? this.global : undefined; }
+    chainLayers() { return []; }
+    effect(_ctx, task) {
+      const undo = task(this.global);
+      return () => { undo?.(); this.onChange?.(); };
+    }
+  }
+  class PtcInspectableValue {
+    constructor(value, inspection) { this.value = value; this.inspection = inspection; }
+    toJSON() { return this.value; }
+  }
   const externals = {
     '@deepseek-ai/dsh-llm': { HarnessError, ReasoningEffortId: value => value, createToolResultMessage: value => value, createUserMessage: value => value, resolveImageAttachmentAccess: () => ({}) },
-    '@deepseek-ai/dsh-error': { HarnessError },
+    '@deepseek-ai/dsh-error': { HarnessError, errorMessage: error => { try { return error instanceof Error ? error.message : String(error); } catch { return '<unprintable thrown value>'; } } },
     '@deepseek-ai/dsh-llm/message': { extractTextContent: value => value },
-    '@deepseek-ai/dsh-ptc-runtime': { PtcImage: class {}, PtcInspectableValue: class {} },
+    '@deepseek-ai/dsh-ptc-runtime': { PtcImage: class {}, PtcInspectableValue },
     'node:util': nodeUtil,
+    'node:async_hooks': nodeAsyncHooks,
     '@deepseek-ai/dsh-util-values': { deepFreeze, snapshotJsonValue: value => isJsonValue(value) ? structuredClone(value) : undefined, isJsonValue, assertNever: value => { throw new Error(`unexpected ${value}`); } },
-    '@deepseek-ai/dsh-scope': { scopeTarget: (_tools, agent) => agent, scopeOf: () => undefined, scopeChainOf: () => [], AnonymousEntries: class {}, NamedEntries: class {}, ScopedLayers: class {} },
-    '@deepseek-ai/cordis': { Service: class {}, symbols: {} },
+    '@deepseek-ai/dsh-scope': registryRoots ?
+      { scopeTarget: (_tools, agent) => agent, scopeOf: () => undefined, scopeChainOf: () => [], AnonymousEntries, NamedEntries, ScopedLayers } :
+      { scopeTarget: (_tools, agent) => agent, scopeOf: () => undefined, scopeChainOf: () => [], AnonymousEntries: class {}, NamedEntries: class {}, ScopedLayers: class {} },
+    '@deepseek-ai/cordis': registryRoots ?
+      { Service: class { constructor(ctx) { this.ctx = ctx; } }, symbols: { original: Symbol('cordis.original') } } :
+      { Service: class {}, symbols: {} },
     '@deepseek-ai/schemastery': { default: z },
     'zod': { z },
     '@deepseek-ai/dsh-brand': { brandString: value => value },
@@ -63,6 +112,8 @@ export async function loadCore(version = '0.2.2-rc.1') {
     const filename = paths[specifier] ?? specifier.replace(/^\.\//, '');
     const subdir = filename === 'default-model.js' || version === '0.2.2-rc.1' ? '' :
       version === '0.2.2-rc.2' ? 'rc2/' :
+      version === '0.2.3-alpha.3' ? 'alpha3/' :
+      version === '0.2.3-alpha.4' ? 'alpha4/' :
       ['0.2.3-alpha.1', '0.2.3-alpha.2'].includes(version) ? 'alpha2/' : 'rc3/';
     const url = new URL(`./fixtures/${subdir}${filename}`, import.meta.url);
     const source = await fs.readFile(url, 'utf8');
@@ -80,6 +131,6 @@ export async function loadCore(version = '0.2.2-rc.1') {
     tools: await evaluate('@deepseek-ai/dsh-tools'),
     pipeline: await evaluate('@deepseek-ai/dsh-tools/pipeline'),
     native: await evaluate('native'), ptc: await evaluate('ptc'), subagent: await evaluate('subagent'),
-    defaults: await evaluate('defaults'),
+    defaults: registryRoots ? undefined : await evaluate('defaults'),
     HarnessError  };
 }

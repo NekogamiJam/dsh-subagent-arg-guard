@@ -1,5 +1,15 @@
 # 测试报告：dsh-subagent-arg-guard
 
+## 0.3.7：DSH 0.2.3-alpha.3 / alpha.4 根注册表适配
+
+`engines.dsh` 和三个可选 peer 均增加 alpha.3、alpha.4 两个精确版本。运行时只识别 DSH 0.2.2-rc.1 至 rc.5 与 0.2.3-alpha.1 至 alpha.4。rc.5 继续使用原执行器适配。已用本机 Windows Desktop rc.5 的 Electron 和宿主包运行只读探针，确认运行时版本、Config schema、六项开关的默认值以及工具钩子注册。探针使用事件注册替身和真实宿主包。
+
+alpha.3 和 alpha.4 的补救依赖调用已捕获的 `exec.definition` 与原有 `ToolStep`，继续走共享管线的 `prepare` / `dispatch`。宿主调度器完成原调用并记录结果。原生根的当前定义必须与捕获值一致。PTC 需要核对作用域内的原程序入口、活动父执行 token、当前绑定和原模型步骤。alpha.4 另核对环境覆盖和父执行目标。当前实现读取这两个版本发行代码中的内部根选择器和 PTC 管线。补救范围绑定于本轮审计的精确版本。新版子代理工具把路由提示改为 ``Call `list_subagent_models`, if available, to see the routes you may select.``，由精确版本分支识别。
+
+参考官方 `tool-registry-roots` 与 `tool-call-parent` 迁移指南。`client-packages-dynamic-plugins` 和 `react-19-client-runtime` 指南涉及设置页面依赖，本插件继续通过 Host 模块表使用 React，走现有的插槽与 ConfigForms 接口。宿主 PTC 默认运行时变化和 LLM 请求级 `INVALID_TOOL_ARGUMENTS` 由宿主处理。其他迁移条目超出插件使用的接口范围。
+
+本轮 alpha 验证通过 [官方 npm 产物审计](test/audit-official-alpha34.mjs) 检查 22 个 tarball 的 SHA-512，另为两个版本各保留 6 个原样 JavaScript 夹具。PTC 补救目前面向官方根注册表上的 `run_code`，离线测试使用官方注册表和绑定代码，程序求值与激活服务使用替身。409 项离线回归全部通过，38 个发行源码夹具通过 SHA-256 校验，6 个生产文件通过 JavaScript 语法检查。完整 alpha 宿主模块加载、浏览器界面、真实模型调用及自定义注册表组合仍未验证。
+
 ## 0.3.6：DSH 0.2.3-alpha.1 / alpha.2 静态兼容
 
 **没有在任何 DSH 0.2.3 alpha 实机或完整 DSH 宿主上安装、启动、调用真实模型。** 用户指定的旧版本保证范围按现有 guard 精确白名单维持：DSH 0.2.2-rc.1 至 rc.5；不扩展到以前未支持的 0.2.2-alpha.2 / alpha.3。DSH 0.2.3-alpha.1/alpha.2 的适配仅由官方 npm 发行产物离线验证，不能表述为实机认证。
@@ -8,8 +18,9 @@
 
 Alpha 版把路由拒绝/选模关闭改为 `SubagentError` 的 `MODEL_ROUTE_NOT_ALLOWED` / `MODEL_SELECTION_DISABLED`，路由错误消息也变化；缺少 provider/model 或 reasoning effort 配对则是带 `INVALID_ARGS` 的 `ToolArgsError`，可能附加 `list_subagent_models` 提示。guard 仅针对这些已知 code、精确消息、字段/路由对应关系恢复一次；未知 code 和不相关错误不恢复。alpha 的空字符串选模字段会被上游视为省略，本身不触发补救测试。
 
-DSH 0.2.3-alpha.1 起，**宿主**要求 Node.js 24.22.3+ 或 26.13.1+；插件保留 `node >=22` 以兼容现有 0.2.2 RC 环境。manifest/peer fences 只显式放行 alpha.1、alpha.2；后续 alpha、beta、rc、稳定版在完成各自审计前仍 fail-closed。
-**323 项离线回归通过，0 失败、0 跳过；26 个发行源码夹具 SHA-256 校验通过，5 个生产文件语法检查通过。** 保留全部已有 0.2.2-rc.1–rc.5 测试；新增 alpha.1/alpha.2 typed-error、route discovery hint、Native 与受控 PTC pipeline 验证。PTC runtime、Host 服务、Settings/GUI、重启与真实模型请求由替身或未覆盖；不要把离线 fixture 结果表述为 alpha 实机测试。
+DSH 0.2.3-alpha.1 起，**宿主**要求 Node.js 24.22.3+ 或 26.13.1+。插件保留 `node >=22` 以兼容现有 0.2.2 RC 环境。0.3.6 的 manifest 和 peer 范围显式放行 alpha.1、alpha.2。
+
+**0.3.6 通过 323 项离线回归、26 个发行源码夹具的 SHA-256 校验及 5 个生产文件的语法检查。** 回归保留 0.2.2-rc.1–rc.5 覆盖，并补充 alpha.1/alpha.2 的类型化错误、路由发现提示、Native 与 PTC 管线测试。
 
 ## 0.3.3：扩大 manifest 版本围栏
 

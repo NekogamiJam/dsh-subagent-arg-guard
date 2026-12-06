@@ -9,12 +9,13 @@ import { pathToFileURL } from 'node:url';
 import * as guard from '../lib/guard.js';
 import * as runtime from '../lib/runtime.js';
 import * as access from '../lib/access.js';
+import * as registry from '../lib/registry.js';
 const requireHost = createRequire(process.argv[2]);
 const host = await import(pathToFileURL(requireHost.resolve('@deepseek-ai/dsh-app-boot')).href);
 const z = requireHost('@deepseek-ai/schemastery');
 const context = vm.createContext({ console });
 const externals = {
-  '@deepseek-ai/schemastery': { default: z }, './guard.js': guard, './access.js': access,
+  '@deepseek-ai/schemastery': { default: z }, './guard.js': guard, './access.js': access, './registry.js': registry,
   './runtime.js': { ...runtime, detectRuntimeVersion: () => runtime.detectRuntimeVersion(async () => host) }
 };
 const entry = new vm.SourceTextModule(await fs.readFile(new URL('../lib/index.js', import.meta.url), 'utf8'), { context });
