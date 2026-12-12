@@ -1,5 +1,15 @@
 # 测试报告：dsh-subagent-arg-guard
 
+## 0.3.8：DSH 0.3.0-rc.1 根注册表适配
+
+`engines.dsh` 和三个可选 peer 增加 `0.3.0-rc.1` 精确版本，运行时精确白名单同步加入。0.2.2-rc.1–rc.5 继续使用执行器适配，0.2.3-alpha.1–alpha.4 沿用原分支，0.3.0-rc.1 复用根注册表适配并按精确版本读取改名后的字段。
+
+相对 0.2.3-alpha.4，0.3.0-rc.1 按官方 `exec-host-rename` 升级指南把执行环境改名为执行主机：`ToolDefinition.environment` → `host`（子代理工具仍为 `independent`）、`exec.environment` → `exec.host`、`ctx.tools.setEnvironments` → `setHosts`、`ENVIRONMENT_*` → `HOST_*`，嵌套调用的父执行证明从 `{ token, environment }` 改为 `{ token, host }`。适配器按精确版本读取对应字段；`selectBaseRoot` 覆盖层、`exec.definition`/`exec.toolStep`/`exec.schema`/`exec.callId`/`exec.rootCallId`、子代理工具错误码与 `, if available` 提示、PTC 根注册表的管线来源身份均保持一致。`subagent-continuable-provider` 指南对应的 dsh-subagent 分叉重构（12 个文件）不触及守卫路径。
+
+[官方 npm 产物审计](test/audit-official-v030.mjs) 每次运行核验 13 个 tarball 的 SHA-512（10 个 DSH 包加 Schemastery 3.20.0 稳定版，其 ESM 入口与 3.20.0-alpha.2/.3 逐字节一致），提取产物 154/154 逐字节匹配；alpha.4↔rc.1 矩阵 112 相同 / 42 不同，工具共享 chunk 改名 shared-DzeEFgIh.js → shared-DQyaYz78.js 为纯对称改名，native shim、client UI 与 app-boot 运行时逐字节一致。6 个 rc.1 原样 JavaScript 夹具保留在 [rc30/](test/fixtures/rc30/)；44 个发行源码夹具通过校验。458 项离线回归全部通过，覆盖 Native 补救、PTC 嵌套补救（`{ token, host }` 父证明与篡改 host 拒绝）、`setHosts` 覆盖层来源证明端到端、拒绝开关与 fail-closed 行为。
+
+本轮验证仍限于官方产物审计与替身环境；未安装或启动任何 0.3.0-rc.1 宿主，模块加载、浏览器界面、真实模型调用与自定义注册表组合未验证。
+
 ## 0.3.7：DSH 0.2.3-alpha.3 / alpha.4 根注册表适配
 
 `engines.dsh` 和三个可选 peer 均增加 alpha.3、alpha.4 两个精确版本。运行时只识别 DSH 0.2.2-rc.1 至 rc.5 与 0.2.3-alpha.1 至 alpha.4。rc.5 继续使用原执行器适配。已用本机 Windows Desktop rc.5 的 Electron 和宿主包运行只读探针，确认运行时版本、Config schema、六项开关的默认值以及工具钩子注册。探针使用事件注册替身和真实宿主包。

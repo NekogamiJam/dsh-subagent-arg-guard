@@ -15,6 +15,7 @@ import { MODEL_FIELDS } from '../lib/guard.js';
 export async function createHarness(version) {
   const core = await loadCore(version);
   const alpha4 = version === '0.2.3-alpha.4';
+  const rc1 = version === '0.3.0-rc.1';
   const base = { description: 'Check delegated task', prompt: 'Keep exact task\nwith unicode 中文.', name: 'alpha34-child' };
   const routeArgs = { ...base, provider: 'unlisted', model: 'not-real' };
 
@@ -143,7 +144,8 @@ export async function createHarness(version) {
         name: core.tools.RUN_CODE_NAME,
         config: { maxSubCallsPerMinute: 60, maxParallelSubCalls: 3 },
         runtime,
-        ...(alpha4 && options.ptcEnvironment ? { environment: 'bound' } : {})
+        ...(alpha4 && options.ptcEnvironment ? { environment: 'bound' } : {}),
+        ...(rc1 && options.ptcHost ? { host: 'bound' } : {})
       });
       disposers.push(registry.mountRoot());
       e.runtime = runtime; e.ptcRegistry = registry;
@@ -154,7 +156,8 @@ export async function createHarness(version) {
     }
     await core.subagent.apply(ctx, {
       provider: 'spawn', toolName: 'subagent', modelSelection: options.modelSelection !== false,
-      maxDepth: 'provider-managed', ...(options.nativeDefaults ? { agentOptions: options.nativeDefaults } : {})
+      maxDepth: 'provider-managed', ...(options.nativeDefaults ? { agentOptions: options.nativeDefaults } : {}),
+      ...(options.modelDiscovery ? { modelDiscovery: true } : {})
     });
     if (options.fork) await core.subagent.apply(ctx, { provider: 'spawn-fork', toolName: 'subagent_fork', modelSelection: options.modelSelection !== false, maxDepth: 'provider-managed' });
     if (options.dispatchHookEarly) ctx.on('tools/execute', (exec, next) => options.dispatchHookEarly(exec, next, e));
@@ -217,7 +220,7 @@ export async function createHarness(version) {
     return result;
   }
 
-  return { core, alpha4, base, routeArgs, environment, assertRepair, assertProgramRepair, ptcInvoke, runEffect, mockRuntime };
+  return { core, alpha4, rc1, base, routeArgs, environment, assertRepair, assertProgramRepair, ptcInvoke, runEffect, mockRuntime };
 }
 
 // A probe pipeline that resolves like ToolsService.execute does, for tests that

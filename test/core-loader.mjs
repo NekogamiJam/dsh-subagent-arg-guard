@@ -6,7 +6,8 @@ import * as nodeAsyncHooks from 'node:async_hooks';
 
 // alpha.1/alpha.2 selected guard-facing artifacts are byte-identical; see audit-official-v023.mjs.
 // alpha.3/alpha.4 are separate official copies pinned by test/fixtures/alpha3|4/sha256.json.
-const REGISTRY_ROOT_VERSIONS = ['0.2.3-alpha.3', '0.2.3-alpha.4'];
+// 0.3.0-rc.1 is the official rc.1 copy pinned by test/fixtures/rc30/sha256.json.
+const REGISTRY_ROOT_VERSIONS = ['0.2.3-alpha.3', '0.2.3-alpha.4', '0.3.0-rc.1'];
 export async function loadCore(version = '0.2.2-rc.1') {
   if (!['0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.4', '0.2.2-rc.5', '0.2.3-alpha.1', '0.2.3-alpha.2', ...REGISTRY_ROOT_VERSIONS].includes(version)) throw new Error('unknown fixture version');
   const context = vm.createContext({ console, AbortController, AbortSignal, setTimeout, clearTimeout, structuredClone, Symbol, Error });
@@ -114,6 +115,7 @@ export async function loadCore(version = '0.2.2-rc.1') {
       version === '0.2.2-rc.2' ? 'rc2/' :
       version === '0.2.3-alpha.3' ? 'alpha3/' :
       version === '0.2.3-alpha.4' ? 'alpha4/' :
+      version === '0.3.0-rc.1' ? 'rc30/' :
       ['0.2.3-alpha.1', '0.2.3-alpha.2'].includes(version) ? 'alpha2/' : 'rc3/';
     const url = new URL(`./fixtures/${subdir}${filename}`, import.meta.url);
     const source = await fs.readFile(url, 'utf8');

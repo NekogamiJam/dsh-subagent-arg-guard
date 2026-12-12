@@ -12,7 +12,7 @@
 
 早期 rc.3 实机验证只完成一次最小真实 `subagent` 调用并返回 `RC3_LIVE_SMOKE_OK`；这不代表完整 Native/PTC、fork、重启持久化或真实模型 API 矩阵。运行时按精确 DSH 版本选择适配器，未知版本 fail-closed。
 
-**0.3.7**保留 DSH **0.2.2-rc.1 至 rc.5** 的执行器适配，并为 **0.2.3-alpha.3、alpha.4** 增加根注册表适配。**0.2.3-alpha.1、alpha.2** 沿用 0.3.6 的离线适配。四个 alpha 版本的验证范围为官方 npm 产物审计与替身环境中的回归。运行时对未核验的 DSH 版本停用。详见 [测试报告](TESTING.zh-CN.md)。
+**0.3.8**保留 DSH **0.2.2-rc.1 至 rc.5** 的执行器适配与 **0.2.3-alpha.1 至 alpha.4** 的根注册表适配，并为 **0.3.0-rc.1** 增加按 `host` 术语分支的根注册表适配。以上版本的验证范围为官方 npm 产物审计与替身环境中的回归。运行时对未核验的 DSH 版本停用。详见 [测试报告](TESTING.zh-CN.md)。
 
 运行时使用宿主公开版本 API 精确分支，未知版本/检测失败时插件停用。在「更多 → 设置 → 子代理工具与参数补救」提供六项开关：允许调用 `subagent`、允许调用 `subagent_fork`，以及原有四项补救设置。两种工具可以独立禁用，**关闭参数补救不影响工具禁用规则**。配置沿用原 entry ID，不迁移或丢弃旧配置；原插件配置行的自定义页面已移除。勾选后自动保存，后续调用读取新设置，无需刷新或重启。设置 schema 使用 Schemastery 轻量依赖，宿主 app-boot、客户端 slots/settings 仅声明 optional peers。
 
@@ -27,17 +27,17 @@
 
 ## 版本与依赖
 
-适用于 DSH 0.2.2-rc.1 至 rc.5 和 0.2.3-alpha.1 至 alpha.4。
+适用于 DSH 0.2.2-rc.1 至 rc.5、0.2.3-alpha.1 至 alpha.4 和 0.3.0-rc.1。
 
 ## 快速安装
 
-下列链接和命令安装固定版本 **v0.3.7**。
+下列链接和命令安装固定版本 **v0.3.8**。
 
-**支持 npm 和 GitHub Release 两种来源。** npm 包的 `repository.url` 指向本仓库，供 DSH 插件市场自动关联。可通过插件市场安装，或执行 `dsh plugin --profile desktop add dsh-subagent-arg-guard@0.3.7`；下方也保留 GitHub `.tgz` 安装方法。
+**支持 npm 和 GitHub Release 两种来源。** npm 包的 `repository.url` 指向本仓库，供 DSH 插件市场自动关联。可通过插件市场安装，或执行 `dsh plugin --profile desktop add dsh-subagent-arg-guard@0.3.8`；下方也保留 GitHub `.tgz` 安装方法。
 
-- 运行时支持 **DSH 0.2.2-rc.1 至 rc.5** 和 **0.2.3-alpha.1 至 alpha.4**。Alpha 适配经过官方产物审计和隔离回归。
-- [v0.3.7 安装包直链](https://github.com/NekogamiJam/dsh-subagent-arg-guard/releases/download/v0.3.7/dsh-subagent-arg-guard-0.3.7.tgz)
-- [同版本 SHA-256 校验文件](https://github.com/NekogamiJam/dsh-subagent-arg-guard/releases/download/v0.3.7/SHA256SUMS.txt)
+- 运行时支持 **DSH 0.2.2-rc.1 至 rc.5**、**0.2.3-alpha.1 至 alpha.4** 和 **0.3.0-rc.1**。Alpha 与 0.3.0-rc.1 适配经过官方产物审计和隔离回归。
+- [v0.3.8 安装包直链](https://github.com/NekogamiJam/dsh-subagent-arg-guard/releases/download/v0.3.8/dsh-subagent-arg-guard-0.3.8.tgz)
+- [同版本 SHA-256 校验文件](https://github.com/NekogamiJam/dsh-subagent-arg-guard/releases/download/v0.3.8/SHA256SUMS.txt)
 
 ### 方法一：在 DSH 对话中让模型安装（推荐）
 
@@ -46,15 +46,15 @@
 ```text
 请使用 DSH 的 plugin_manager 工具安装并启用 dsh-subagent-arg-guard。
 先 list_bundles 检查当前安装状态，再通过 install_bundle 安装：
-target: https://github.com/NekogamiJam/dsh-subagent-arg-guard/releases/download/v0.3.7/dsh-subagent-arg-guard-0.3.7.tgz
+target: https://github.com/NekogamiJam/dsh-subagent-arg-guard/releases/download/v0.3.8/dsh-subagent-arg-guard-0.3.8.tgz
 enabled: true
 
-请先确认宿主为 DSH 0.2.2-rc.1 至 rc.5，或 0.2.3-alpha.1 至 alpha.4。0.2.3 alpha 的验证范围为官方产物审计与隔离回归。
+请先确认宿主为 DSH 0.2.2-rc.1 至 rc.5、0.2.3-alpha.1 至 alpha.4，或 0.3.0-rc.1。0.2.3 alpha 与 0.3.0-rc.1 的验证范围为官方产物审计与隔离回归。
 
 若选择 GitHub Release 来源，请直接使用以上地址；
 不额外安装默认模型插件，不修改 ASAR，不批准额外的安装脚本。
 沿用当前 registry 配置；可选参数不用时请省略，不要填写空字符串。
-完成后再次 list_bundles，确认版本为 0.3.7、installed 和 enabled 都为 true，
+完成后再次 list_bundles，确认版本为 0.3.8、installed 和 enabled 都为 true，
 并报告 application 状态；如果需要重启，请明确告诉我，不要把未生效说成成功。
 ```
 
@@ -67,7 +67,7 @@ enabled: true
 先完全退出使用该 profile 的 DSH（桌面版包括托盘），在终端执行：
 
 ```sh
-dsh plugin --profile desktop add "https://github.com/NekogamiJam/dsh-subagent-arg-guard/releases/download/v0.3.7/dsh-subagent-arg-guard-0.3.7.tgz"
+dsh plugin --profile desktop add "https://github.com/NekogamiJam/dsh-subagent-arg-guard/releases/download/v0.3.8/dsh-subagent-arg-guard-0.3.8.tgz"
 ```
 
 安装命令成功后重新打开 DSH，并用 `plugin_manager` 的 `list_bundles` 或插件管理页核对安装与启用状态。DSH 会通过自己的 profile 包管理流程识别 bundle；不要在普通工作区中用 `npm install dsh-subagent-arg-guard` 代替。
@@ -75,7 +75,7 @@ dsh plugin --profile desktop add "https://github.com/NekogamiJam/dsh-subagent-ar
 如果 Windows 标准安装的 `dsh` 没有加入 PATH，可在 PowerShell 使用启动器路径：
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "https://github.com/NekogamiJam/dsh-subagent-arg-guard/releases/download/v0.3.7/dsh-subagent-arg-guard-0.3.7.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "https://github.com/NekogamiJam/dsh-subagent-arg-guard/releases/download/v0.3.8/dsh-subagent-arg-guard-0.3.8.tgz"
 ```
 
 该路径只适用于 Windows 标准安装位置；自定义安装或其他系统请使用各自实际的 `dsh` 启动器。
@@ -85,13 +85,13 @@ dsh plugin --profile desktop add "https://github.com/NekogamiJam/dsh-subagent-ar
 如果模型或安装入口不能处理远程 URL，先从上述 Release 下载 `.tgz` 和 `SHA256SUMS.txt`。在下载目录中核对包的 SHA-256，例如 PowerShell：
 
 ```powershell
-Get-FileHash .\dsh-subagent-arg-guard-0.3.7.tgz -Algorithm SHA256
+Get-FileHash .\dsh-subagent-arg-guard-0.3.8.tgz -Algorithm SHA256
 ```
 
 输出应与 `SHA256SUMS.txt` 中的值一致。然后完全退出 DSH，在同一 PowerShell 中安装下载包：
 
 ```powershell
-$package = (Resolve-Path ".\dsh-subagent-arg-guard-0.3.7.tgz").Path
+$package = (Resolve-Path ".\dsh-subagent-arg-guard-0.3.8.tgz").Path
 dsh plugin --profile desktop add "$package"
 ```
 

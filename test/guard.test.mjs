@@ -2,14 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from './core-loader.mjs';
 import { createGuard, captureCurrentPipeline, MODEL_FIELDS, supportedTool, validateKnownArguments, supportedParameters } from '../lib/guard.js';
+import { usesRegistryRoots } from '../lib/registry.js';
 
 import { loadEntry } from './entry-loader.mjs';
 const core = await loadCore();
 // Synthetic Windows path (including a space): passed through only, never accessed on disk.
 export const base = { description: 'Check delegated task', prompt: 'Keep exact task\nwith unicode 中文.', cwd: './work space' };
 export function baseForVersion(version) {
-  if (!version.startsWith('0.2.3-alpha.')) return base;
-  const { cwd: _removed, ...args } = base; // DSH 0.2.3 alpha removed the subagent cwd argument.
+  if (!version.startsWith('0.2.3-alpha.') && version !== '0.3.0-rc.1') return base;
+  const { cwd: _removed, ...args } = base; // DSH 0.2.3 alpha and 0.3.0 rc.1 removed the subagent cwd argument.
   return args;
 }
 
@@ -24,6 +25,8 @@ export async function environment(options = {}) {
     id: Symbol('session'), append(type, data) { stats.logs.push({ type, data }); return { seq: stats.logs.length }; }
   } };
   let selected;
+  const registryRoots = usesRegistryRoots(version);
+  let selectedRoot;
   const provider = { name: 'spawn', inheritsParentContext: !!options.fork, capabilities: { agentOptions: true, depthLimit: true } };
   const guards = [];
   const ctx = {
@@ -44,7 +47,11 @@ export async function environment(options = {}) {
     tools: {
       register(def) { registry.set(def.name, def); return () => registry.delete(def.name); },
       executable(name, _agent, set) { return set ? set.view(_agent).get(name) : registry.get(name); },
-      get(name) { return registry.get(name); },
+      get(name, scope) { return selectedRoot !== undefined ? selectedRoot.get(name, scope) : registry.get(name); },
+      ...(registryRoots ? {
+        selectBaseRoot() { if (selectedRoot === undefined) throw Error('root unavailable'); return selectedRoot; },
+        selectRoot() { if (selectedRoot === undefined) throw Error('root unavailable'); return selectedRoot; }
+      } : {}),
       schemas() { return [...registry.values()].map(def => api.tools.projectToolSchema(def)); },
       selectExecutor() { if (!selected) throw Error('executor unavailable'); return selected; },
       guard(fn) { guards.push(fn); return () => guards.splice(guards.indexOf(fn), 1); },
@@ -65,11 +72,27 @@ export async function environment(options = {}) {
     }
   };
   parent.ctx = ctx;
+  // The registry-roots adapter reads tools.ctx as the retry pipeline context.
+  if (registryRoots) ctx.tools.ctx = ctx;
   ctx.on('tools/pre-execute', async (exec, next) => { stats.pre.push(exec); return options.pre ? options.pre(exec, next, stats) : next(); });
   ctx.on('tools/post-execute', async (exec, result, next) => { stats.post.push({ exec, result }); return options.post ? options.post(exec, result, next) : next(); });
   ctx.on('tools/result', (exec, result) => stats.results.push({ exec, result }));
   await api.subagent.apply(ctx, { provider: 'spawn', toolName: options.fork ? 'subagent_fork' : 'subagent', modelSelection: options.modelSelection !== false, maxDepth: 'provider-managed', ...(options.nativeDefaults ? { agentOptions: options.nativeDefaults } : {}) });
-  selected = options.ptc ? new api.ptc.PtcExecutor(ctx, { maxParallelSubCalls: 10, maxSubCallsPerMinute: 1 }) : new api.native.NativeToolExecutor(ctx);
+  if (options.ptc) selected = new api.ptc.PtcExecutor(ctx, { maxParallelSubCalls: 10, maxSubCallsPerMinute: 1 });
+  else if (registryRoots) {
+    // Registry-roots artifacts dispatch through a selected root registry; mirror
+    // ToolsService.execute with a NativeToolRegistry root over the stub registrations.
+    const root = new api.pipeline.NativeToolRegistry('guard.test native root');
+    root.include({ get: (name, scope) => registry.get(name), getAll: () => [...registry.values()] });
+    selectedRoot = root;
+    selected = { pipeline: new api.pipeline.ToolExecutionPipeline(ctx, {
+      get(name, _scope, toolStep) {
+        const def = root.get(name);
+        return def !== undefined && (toolStep?.declares(def) ?? true) ? def : undefined;
+      },
+      reject() { return undefined; }
+    }) };
+  } else selected = new api.native.NativeToolExecutor(ctx);
   if (options.defaultsPlugin) {
     // Faithful installed plugin contract: explicit agentOptions win; fork skipped by default.
     const start = ctx.subagents.startActivation.bind(ctx.subagents);
@@ -89,7 +112,7 @@ export async function environment(options = {}) {
     ...options.guardConfig,
     report: event => { stats.repairs.push(event); if (options.report) options.report(event); }
   });
-  if (options.actualEntry) await (await loadEntry({ version: options.detectedVersion ?? version, fail: !!options.versionFailure })).apply(ctx, options.entryConfig ?? {});
+  if (options.actualEntry) await (await loadEntry({ version: options.detectedVersion ?? version, fail: !!options.versionFailure, ...(registryRoots ? { pipeline: api.pipeline.ToolExecutionPipeline } : {}) })).apply(ctx, options.entryConfig ?? {});
   else ctx.on('tools/execute', guard);
   if (options.dispatchHook) ctx.on('tools/execute', (exec, next) => options.dispatchHook(exec, next, env));
   const name = options.fork ? 'subagent_fork' : 'subagent';

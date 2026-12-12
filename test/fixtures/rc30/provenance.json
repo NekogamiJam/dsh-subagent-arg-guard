@@ -1,0 +1,89 @@
+{
+  "versions": [
+    "0.3.0-rc.1"
+  ],
+  "packages": [
+    {
+      "name": "@deepseek-ai/dsh-app-boot",
+      "version": "0.3.0-rc.1",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-app-boot/-/dsh-app-boot-0.3.0-rc.1.tgz",
+      "integrity": "sha512-y+wbt2YAphNgJH4HlGTLz/FhYqeogjSgLBJwN9rHlO2ololUIecpLf9CAv/4ZDKrK29XIH82LjjhBKqVFXUn4g=="
+    },
+    {
+      "name": "@deepseek-ai/dsh-error",
+      "version": "0.3.0-rc.1",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-error/-/dsh-error-0.3.0-rc.1.tgz",
+      "integrity": "sha512-Ttqt/Z1W7L8iAtYowXzhOEUpWFWqYjb1fhsUfPlbMD/Dad9vIe9wvvapxoLFUNmhOqPTWSNRJLaCEPymZqhQPg=="
+    },
+    {
+      "name": "@deepseek-ai/dsh-tools",
+      "version": "0.3.0-rc.1",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tools/-/dsh-tools-0.3.0-rc.1.tgz",
+      "integrity": "sha512-UYJB/IMRx5D9+lUpKHxuK0S+SkG+CFztZVSrp8gvuJxOrqVKhIhzKwr8RaxondcRVdtwO/y7Ji/4/95k56JRoA=="
+    },
+    {
+      "name": "@deepseek-ai/dsh-tool-subagent",
+      "version": "0.3.0-rc.1",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-subagent/-/dsh-tool-subagent-0.3.0-rc.1.tgz",
+      "integrity": "sha512-fNJ7jQZLmuZbq52fg7asRZqOMVyIEANJARv2KhOEUnEDKykCM0kXoPrzK0gv9SxhoM1ck07NT98efG3q2JICww=="
+    },
+    {
+      "name": "@deepseek-ai/dsh-subagent",
+      "version": "0.3.0-rc.1",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-subagent/-/dsh-subagent-0.3.0-rc.1.tgz",
+      "integrity": "sha512-AXidYD7b3wHKon1O6I/mdxmPqxN9fjp0va4uHwbXtKDXD1NQ5WqQ1YSN7R5x0MOnKdvcMwmPmNqCc3ignC3AIQ=="
+    },
+    {
+      "name": "@deepseek-ai/dsh-tool-registry-native",
+      "version": "0.3.0-rc.1",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-registry-native/-/dsh-tool-registry-native-0.3.0-rc.1.tgz",
+      "integrity": "sha512-sp2pGRTJzbOMmqXSzozKEJ5+pRSxYMxbanq2PWZV/QGCGIwsioRqCYDyYOcNhFJOTarwRQJNMH0L/jmky8KR+A=="
+    },
+    {
+      "name": "@deepseek-ai/dsh-tool-registry-ptc",
+      "version": "0.3.0-rc.1",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-tool-registry-ptc/-/dsh-tool-registry-ptc-0.3.0-rc.1.tgz",
+      "integrity": "sha512-Wf9HhCsbwDML3vNJioDM738bKPdUYZqGa0YqAT0oqZgtkTu4a6uDeFU08OvUB3zYWH7WUSS0v8pyGOICwg+9ug=="
+    },
+    {
+      "name": "@deepseek-ai/dsh-subagent-fork-in-process",
+      "version": "0.3.0-rc.1",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-subagent-fork-in-process/-/dsh-subagent-fork-in-process-0.3.0-rc.1.tgz",
+      "integrity": "sha512-6Zvwo8rIG+JwkL8Kl988W3Em7PUf4fiKtDsEjkTgdUau3DhoxOnQTcBX2umuX7aB6TallYqaBOjhxbsu2ozmXQ=="
+    },
+    {
+      "name": "@deepseek-ai/dsh-client-ui-settings",
+      "version": "0.3.0-rc.1",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-client-ui-settings/-/dsh-client-ui-settings-0.3.0-rc.1.tgz",
+      "integrity": "sha512-LPVUyRVqYFweojAeJ18WDZnqsDZTFHiswfUSS6BPqzIG117odj6lRqSsW0wcuMoKi5VjQAgh3z1qE83eS33iFA=="
+    },
+    {
+      "name": "@deepseek-ai/dsh-client-ui-slots",
+      "version": "0.3.0-rc.1",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/dsh-client-ui-slots/-/dsh-client-ui-slots-0.3.0-rc.1.tgz",
+      "integrity": "sha512-imhz1hZzoaBD64lxWJJ0LaG9Jsyk18zg9skyyzNVrzRm4ONrEqRZVvuRYUbRT/WCzYsdLovH+bEugys2fTQdVg=="
+    },
+    {
+      "name": "@deepseek-ai/schemastery",
+      "version": "3.20.0-alpha.2",
+      "role": "0.2.3-alpha.3 Host Schemastery, identity reference",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/schemastery/-/schemastery-3.20.0-alpha.2.tgz",
+      "integrity": "sha512-o0WnC245W+eOuAEdcdJTF0tvF7N+/lhOLJqjwDCD2+jlLBhE7+90yOKkYCiGnKUlObica0fQCaJLaFH+TLpNLw=="
+    },
+    {
+      "name": "@deepseek-ai/schemastery",
+      "version": "3.20.0-alpha.3",
+      "role": "0.2.3-alpha.4 Host Schemastery",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/schemastery/-/schemastery-3.20.0-alpha.3.tgz",
+      "integrity": "sha512-Apa5biZZmQZHonNcq1FRCotLjf6tNPspgbfSl8uqJXL4jJ5oXO9HNkzbgH+7S5C0n9nM3zjOSH8UOJ/OYe4dAQ=="
+    },
+    {
+      "name": "@deepseek-ai/schemastery",
+      "version": "3.20.0",
+      "role": "0.3.0-rc.1 Host Schemastery",
+      "tarball": "https://registry.npmjs.org/@deepseek-ai/schemastery/-/schemastery-3.20.0.tgz",
+      "integrity": "sha512-5jjK2uORfj3SK+mcoK+4gBCIDxuoL1mI3BQ5IDoAgRBQE98Znuxg6CBsyJAebuQY5iVbRfACFzggUg7qVW9B+Q=="
+    }
+  ],
+  "note": "Official npm tarballs were SHA-512 verified against registry metadata before selected unmodified JavaScript files were copied. The audit script reads files as data; offline tests separately run selected artifacts in a VM with mocked host services, never on a DSH 0.3.0-rc.1 installation."
+}
