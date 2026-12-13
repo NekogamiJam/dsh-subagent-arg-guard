@@ -6,6 +6,25 @@ When the native `subagent` / `subagent_fork` tool fails because of a known model
 
 > **For Chinese readers:** see the [Chinese documentation](README.md).
 
+> [!IMPORTANT]
+> **Maintenance status: paused** (since 2026-12-13)
+>
+> This plugin is temporarily unmaintained: no adaptations for new DSH versions, and no scheduled fixes or version audits. The published [v0.3.8](https://github.com/NekogamiJam/dsh-subagent-arg-guard/releases/tag/v0.3.8) remains usable, and installed instances are unaffected.
+>
+> - The runtime allowlist is exact (DSH 0.2.2-rc.1–rc.5, 0.2.3-alpha.1–alpha.4, 0.3.0-rc.1); on unaudited DSH versions the plugin disables itself (fail-closed) without affecting the rest of DSH.
+> - Reason: native DSH 0.3.0-rc.1 model-selection behavior now differs from Arg Guard only as shown below, so continued maintenance adds little.
+
+### Model selection: native DSH 0.3.0-rc.1 vs. Arg Guard 0.3.8
+
+| Case | Native DSH | With Arg Guard |
+| --- | --- | --- |
+| No model-selection arguments, or empty strings | Empty strings count as omitted; the native default route applies. | Essentially the same; no repair needed. |
+| Valid explicit `provider` + `model` | The route is used and validated against the allowlist. | Arguments and selection rules are not modified. |
+| Only `provider` or `model`, or only `reasoning_effort` | An argument error asks the caller to fix it. | When the repair conditions match, the three selection fields are removed and the call retries once on the native default route. |
+| A disallowed route was specified | The route is rejected. | With the matching repair enabled, the call can fall back to the native default route; rejected routes are never allowed through. |
+| Model API timeouts/rate limits, or invalid task arguments | Each follows its native error handling. | Not a model failover, and it does not fix prompts, working directories, or agent names. |
+| Disabling the two subagent tools separately | The selection switch controls which models may be selected, not whether the tools can be called. | New `subagent` and `subagent_fork` calls can be blocked independently; already-created subagents are not cancelled. |
+
 ### Verification scope
 
 Version **0.3.2** added exact runtime support for DSH **0.2.2-rc.4 and rc.5**. The DSH `latest` channel went directly from rc.3 to rc.5. **rc.4 receives static compatibility verification only; no live rc.4 host test is planned.** The relevant official npm build files for both target versions matched rc.3 byte for byte, and offline tests exercise the new plugin version branches against those shared fixtures. On Windows Desktop rc.5 with plugin 0.3.2 enabled, a native `subagent` call with empty model-selection fields and a call with an unlisted explicit route both completed through the default route. An invalid agent name still returned its native error. This is a limited live smoke test, not a full Native/PTC, fork-repair, settings, or restart matrix.
